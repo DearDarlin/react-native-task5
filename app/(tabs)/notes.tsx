@@ -1,7 +1,7 @@
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { createStyles } from "@/assets/styles/notes.styles";
 import { ItemNote } from "@/components/ItemNote";
@@ -10,34 +10,56 @@ import useTheme from "@/hooks/useTheme";
 import type { Note } from "@/types/notes";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { api } from "@/convex/_generated/api";
+import { useQuery, useMutation } from "convex/react";
+import type { Id } from "@/convex/_generated/dataModel";
+
 export default function NotesScreen() {
   const inset = useSafeAreaInsets();
-
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [textNote, setTextNote] = useState<string>("");
-  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const notes = useQuery(api.notes.getNotes) ?? [];
+  const addNoteMutation = useMutation(api.notes.addNote);
+  const removeNoteMutation = useMutation(api.notes.remove);
+  const toggleNoteMutation = useMutation(api.notes.toggle);
+
+  const [textNote, setTextNote] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
+
+
+  useEffect(() => {
+    const loadNotes = async () => {
+      try {
+        const savedNotes = await AsyncStorage.getItem("notes");
+
+        if (savedNotes) {
+          console.log("Локальні нотатки:", JSON.parse(savedNotes));
+        }
+      } catch (err) {
+        console.log("Помилка читання AsyncStorage:", err);
+      }
+    };
+
+    loadNotes();
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.setItem("notes", JSON.stringify(notes));
+  }, [notes]);
 
   const addNote = () => {
     if (!textNote) return;
-    setNotes((prevNotes) => [
-      ...prevNotes,
-      { id: Date.now().toString(), text: textNote, completed: false },
-    ]);
+    addNoteMutation({ text: textNote });
     setTextNote("");
   };
 
-  const deleteNote = (id: string): void => {
-    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+  const deleteNote = (id: Id<"notes">) => {
+    removeNoteMutation({ id });
   };
 
-  const toggleNote = (id: string): void => {
-    const newNotes = notes.map((note) =>
-      note.id === id ? { ...note, completed: !note.completed } : note
-    );
-    setNotes(newNotes);
+  const toggleNote = (id: Id<"notes">) => {
+    toggleNoteMutation({ id });
   };
 
   return (
@@ -70,20 +92,26 @@ export default function NotesScreen() {
 
       <FlatList
         data={notes}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item._id}
         contentContainerStyle={
           notes.length === 0 ? styles.emptyContainer : styles.listContainer
         }
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <ItemNote {...item} toggleNote={toggleNote} deleteNote={deleteNote} />
+          <ItemNote
+            id={item._id}
+            text={item.text}
+            completed={item.completed}
+            toggleNote={toggleNote}
+            deleteNote={deleteNote}
+          />
         )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>📝</Text>
             <Text style={styles.emptyText}>
-              У вас поки немає нотаток.{"\n"}Натисніть кнопку вгорі, щоб додати
-              першу!
+              У вас поки немає нотаток.{"\n"}
+              Натисніть кнопку вгорі, щоб додати першу!
             </Text>
           </View>
         }

@@ -1,22 +1,149 @@
 import { ColorTheme } from "@/hooks/useTheme";
 import { StyleSheet } from "react-native";
-
+ 
 export const createStyles = (colors: ColorTheme) => {
   return StyleSheet.create({
-    title: {
-      marginBottom: 16,
-      fontSize: 24,
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+      paddingHorizontal: 20,
+    },
+    header: {
+      paddingBottom: 24,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    greeting: {
+      fontSize: 28,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 4,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.textMuted,
+      fontWeight: "500",
+    },
+    themeButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    statsGrid: {
+      flexDirection: "row",
+      gap: 12,
+      marginBottom: 20,
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      padding: 16,
+      borderRadius: 16,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 3,
+      alignItems: "center",
+      gap: 10,
+    },
+    iconContainer: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    statValue: {
+      fontSize: 28,
       fontWeight: "700",
       color: colors.text,
     },
-    button: {
-      paddingBlock: 12,
-      paddingHorizontal: 16,
-      backgroundColor: colors.success,
-      borderRadius: 10,
+    statLabel: {
+      fontSize: 12,
+      color: colors.textMuted,
+      fontWeight: "500",
     },
-    textButton: {
-      color: colors.danger,
+    progressCard: {
+      backgroundColor: colors.surface,
+      padding: 20,
+      borderRadius: 16,
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 3,
+      marginBottom: 20,
+    },
+    progressHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 12,
+    },
+    progressTitle: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+    },
+    progressPercentage: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.success,
+    },
+    progressBarContainer: {
+      height: 8,
+      backgroundColor: colors.border + "30",
+      borderRadius: 4,
+      overflow: "hidden",
+    },
+    progressBar: {
+      height: "100%",
+      borderRadius: 4,
+    },
+    quickStatsRow: {
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 16,
+      flexDirection: "row",
+      justifyContent: "space-around",
+      alignItems: "center",
+      shadowColor: colors.shadow,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+      elevation: 3,
+    },
+    quickStatItem: {
+      alignItems: "center",
+      gap: 6,
+      flex: 1,
+    },
+    quickStatLabel: {
+      fontSize: 11,
+      color: colors.textMuted,
+      fontWeight: "500",
+      textAlign: "center",
+    },
+    quickStatValue: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: colors.text,
+      textAlign: "center",
+    },
+    quickStatDivider: {
+      width: 1,
+      height: 30,
+      backgroundColor: colors.border + "50",
     },
   });
 };
