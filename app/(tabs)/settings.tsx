@@ -4,12 +4,39 @@ import { SafeAreaView } from "react-native-safe-area-context";
  
 import { createStyles } from "@/assets/styles/setting.styles";
 import useTheme from "@/hooks/useTheme";
+
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { Alert } from "react-native";
  
 function SettingScreen() {
   const { colors, isDarkMode, toggleDarkMode } = useTheme();
   const styles = createStyles(colors);
+
+  const removeAllMutation = useMutation(api.notes.removeAll);
  
-  const handleDeleteAll = () => {};
+  const handleDeleteAll = () => {
+    Alert.alert(
+      "Окей!",
+      "Ви дійсно хочете видалити всі нотатки?",
+      [
+        { text: "Скасувати", style: "cancel" },
+        {
+          text: "Видалити",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await removeAllMutation();
+              Alert.alert("Успіх", "Усі нотатки були успішно видалені.");
+            } catch (error) {
+              Alert.alert("Помилка", "Не вдалося видалити нотатки.");
+              console.error(error);
+            }
+          },
+        },
+      ]
+    );
+  };
  
   return (
     <SafeAreaView style={styles.container}>

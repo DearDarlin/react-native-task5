@@ -4,5 +4,6 @@ export type Note = {
   _id: Id<"notes">;
   text: string;
   completed: boolean;
+  createdAt: number;
 
 };
